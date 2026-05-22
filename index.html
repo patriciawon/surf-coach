@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surf Coach AI — La Pampilla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.2);
+      --text: #1a1a1a;
+      --text2: #666;
+      --blue-dark: #042C53;
+      --blue-mid: #0C447C;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --teal-light: #E1F5EE;
+      --teal: #0F6E56;
+      --amber-light: #FAEEDA;
+      --amber: #854F0B;
+      --coral-light: #FAECE7;
+      --coral: #993C1D;
+      --purple-light: #EEEDFE;
+      --purple: #534AB7;
+      --green-light: #EAF3DE;
+      --green: #3B6D11;
+      --yellow-light: #FAEEDA;
+      --yellow: #854F0B;
+      --red-light: #FCEBEB;
+      --red: #A32D2D;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a1a;
+        --surface: #242424;
+        --surface2: #2e2e2e;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+        --text: #f0f0f0;
+        --text2: #999;
+        --blue-light: #0C3A5C;
+        --teal-light: #083D2B;
+        --amber-light: #3D2800;
+        --coral-light: #3D1A0A;
+        --purple-light: #1E1B4B;
+        --green-light: #0F2D05;
+        --red-light: #2D0A0A;
+      }
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .container { width: 100%; max-width: 560px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(160deg, #042C53 0%, #0C447C 50%, #185FA5 100%);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.25rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::before { content:''; position:absolute; bottom:-30px; right:-20px; width:160px; height:160px; border-radius:50%; border:2px solid rgba(255,255,255,0.07); pointer-events:none; }
+    .hero-title { font-family:'Bebas Neue',sans-serif; font-size:2.6rem; letter-spacing:2px; color:#fff; line-height:1; margin-bottom:0.25rem; }
+    .hero-sub { font-size:13px; color:rgba(255,255,255,0.55); margin-bottom:0.75rem; }
+    .beach-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.13); border:0.5px solid rgba(255,255,255,0.22); border-radius:100px; padding:4px 13px; font-size:12px; color:rgba(255,255,255,0.9); }
+
+    /* Profile card */
+    .card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:1rem 1.25rem; margin-bottom:1.25rem; }
+    .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; }
+    .card-label { font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:1.2px; color:var(--text2); }
+    .edit-btn { background:none; border:0.5px solid var(--border); border-radius:var(--radius-sm); padding:4px 10px; font-size:12px; color:var(--text2); cursor:pointer; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:5px; transition:all 0.15s; }
+    .edit-btn:hover { border-color:var(--blue); color:var(--blue); }
+    .tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag { border-radius:100px; padding:4px 12px; font-size:12px; font-weight:500; }
+    .tag-blue { background:var(--blue-light); color:var(--blue); }
+    .tag-teal { background:var(--teal-light); color:var(--teal); }
+    .tag-amber { background:var(--amber-light); color:var(--amber); }
+    .tag-coral { background:var(--coral-light); color:var(--coral); }
+    .tag-purple { background:var(--purple-light); color:var(--purple); }
+
+    /* Edit form */
+    .edit-form { display:none; margin-top:0.75rem; }
+    .edit-form.open { display:block; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:0.75rem; }
+    .form-group { display:flex; flex-direction:column; gap:4px; }
+    .form-group label { font-size:12px; color:var(--text2); }
+    .form-group select, .form-group input, .form-group textarea {
+      font-size:13px; font-family:'DM Sans',sans-serif;
+      border:0.5px solid var(--border); border-radius:var(--radius-sm);
+      padding:8px 10px; background:var(--surface); color:var(--text);
+      outline:none; transition:border-color 0.15s;
+    }
+    .form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color:var(--blue); }
+    .form-group textarea { resize:vertical; min-height:56px; }
+    .save-btn { background:var(--blue-dark); color:#fff; border:none; border-radius:var(--radius-sm); padding:8px 16px; font-size:13px; font-family:'DM Sans',sans-serif; cursor:pointer; display:flex; align-items:center; gap:6px; transition:opacity 0.15s; }
+    .save-btn:hover { opacity:0.85; }
+
+    /* Upload */
+    .upload-zone {
+      border:1.5px dashed var(--border2); border-radius:var(--radius);
+      padding:2.5rem 1.5rem; text-align:center; cursor:pointer;
+      transition:background 0.2s, border-color 0.2s;
+      background:var(--surface2); margin-bottom:1rem;
+    }
+    .upload-zone:hover, .upload-zone.drag-over { border-color:var(--blue); background:var(--blue-light); }
+    .upload-icon { font-size:2.5rem; color:var(--blue); display:block; margin-bottom:0.5rem; }
+    .upload-label { font-size:15px; color:var(--text); font-weight:500; margin-bottom:0.25rem; }
+    .upload-hint { font-size:13px; color:var(--text2); }
+    #file-input { display:none; }
+
+    /* Preview */
+    .preview-wrap { margin-bottom:1rem; position:relative; }
+    .preview-img { width:100%; border-radius:var(--radius); border:0.5px solid var(--border); display:block; max-height:360px; object-fit:cover; }
+    .change-btn { position:absolute; top:10px; right:10px; background:rgba(4,44,83,0.85); color:#fff; border:none; border-radius:var(--radius-sm); padding:6px 12px; font-size:12px; cursor:pointer; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:5px; }
+
+    /* Maneuvers */
+    .section-label { font-size:13px; color:var(--text2); margin-bottom:0.5rem; font-weight:500; }
+    .maneuver-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:1rem; }
+    .maneuver-btn { border:0.5px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); padding:10px 8px; font-size:13px; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.15s; text-align:left; display:flex; align-items:center; gap:8px; }
+    .maneuver-btn.active { border-color:var(--blue); background:var(--blue-light); color:var(--blue); }
+    .maneuver-btn:hover { border-color:var(--blue); }
+
+    /* Analyze button */
+    .analyze-btn { width:100%; padding:14px; background:linear-gradient(135deg,var(--blue-dark),var(--blue)); color:#fff; border:none; border-radius:var(--radius); font-size:15px; font-weight:500; font-family:'DM Sans',sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:1.5rem; transition:opacity 0.2s; }
+    .analyze-btn:disabled { opacity:0.4; cursor:not-allowed; }
+    .analyze-btn:hover:not(:disabled) { opacity:0.9; }
+
+    /* Results */
+    .result-card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:1.25rem; margin-bottom:0.875rem; animation:fadeUp 0.4s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .result-title { font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:1.2px; color:var(--text2); margin-bottom:0.75rem; display:flex; align-items:center; gap:6px; }
+    .result-body { font-size:14px; color:var(--text); line-height:1.75; white-space:pre-line; }
+    .score-row { display:flex; gap:7px; margin-bottom:0.875rem; flex-wrap:wrap; }
+    .score-pill { border-radius:100px; padding:5px 13px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:5px; }
+    .score-good { background:var(--green-light); color:var(--green); }
+    .score-mid { background:var(--yellow-light); color:var(--yellow); }
+    .score-low { background:var(--red-light); color:var(--red); }
+
+    .context-tip { background:var(--teal-light); border-radius:var(--radius-sm); padding:0.75rem 1rem; font-size:13px; color:var(--teal); display:flex; align-items:flex-start; gap:8px; line-height:1.5; margin-bottom:0.875rem; }
+
+    .loading { display:flex; align-items:center; justify-content:center; gap:10px; padding:2.5rem; color:var(--text2); font-size:14px; }
+    .spinner { width:20px; height:20px; border:2px solid var(--border); border-top-color:var(--blue); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    .reset-btn { width:100%; padding:12px; background:var(--blue-mid); color:#fff; border:none; border-radius:var(--radius); font-size:14px; font-weight:500; font-family:'DM Sans',sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:0.25rem; transition:opacity 0.2s; }
+    .reset-btn:hover { opacity:0.85; }
+
+    @media (max-width: 480px) {
+      .hero { padding:1.25rem 1.25rem; }
+      .hero-title { font-size:2rem; }
+      .maneuver-grid { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-title">Surf Coach AI</div>
+    <p class="hero-sub">Análisis personalizado para tu técnica</p>
+    <div class="beach-badge"><i class="ti ti-map-pin"></i> Playa La Pampilla · Miraflores, Lima 🇵🇪</div>
+  </div>
+
+  <!-- Perfil -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-label"><i class="ti ti-user"></i> Tu perfil</span>
+      <button class="edit-btn" onclick="toggleEdit()"><i class="ti ti-edit"></i> Editar</button>
+    </div>
+    <div class="tags" id="profile-tags"></div>
+    <div class="edit-form" id="edit-form">
+      <div style="height:0.75rem"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nivel</label>
+          <select id="p-nivel">
+            <option value="principiante">Principiante</option>
+            <option value="intermedio" selected>Intermedio</option>
+            <option value="avanzado">Avanzado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Stance</label>
+          <select id="p-stance">
+            <option value="regular">Regular</option>
+            <option value="goofy" selected>Goofy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Edad</label>
+          <input type="number" id="p-edad" value="53" min="10" max="90">
+        </div>
+        <div class="form-group">
+          <label>Género</label>
+          <select id="p-genero">
+            <option value="femenino" selected>Femenino</option>
+            <option value="masculino">Masculino</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0.75rem">
+        <label>Playa donde surfeas</label>
+        <input type="text" id="p-playa" value="Playa La Pampilla, Miraflores, Lima, Perú">
+      </div>
+      <div class="form-group" style="margin-bottom:0.75rem">
+        <label>Maniobras que practicas</label>
+        <input type="text" id="p-maniobras" value="Backside roller, cutback">
+      </div>
+      <div class="form-group" style="margin-bottom:0.75rem">
+        <label>Tu objetivo principal</label>
+        <textarea id="p-objetivo">Mejorar y meter la maniobra más radical y cerca del pocket</textarea>
+      </div>
+      <button class="save-btn" onclick="saveProfile()"><i class="ti ti-check"></i> Guardar perfil</button>
+    </div>
+  </div>
+
+  <!-- Upload -->
+  <input type="file" id="file-input" accept="image/*">
+  <div id="upload-zone" class="upload-zone">
+    <i class="ti ti-photo-up upload-icon"></i>
+    <p class="upload-label">Sube tu foto de surf</p>
+    <p class="upload-hint">Arrastra aquí o haz clic · JPG, PNG, HEIC</p>
+  </div>
+
+  <div id="preview-wrap" class="preview-wrap" style="display:none">
+    <img id="preview-img" class="preview-img" alt="Foto de surf">
+    <button class="change-btn" onclick="resetPhoto()"><i class="ti ti-refresh"></i> Cambiar</button>
+  </div>
+
+  <!-- Maniobras -->
+  <div id="maneuver-section" style="display:none">
+    <p class="section-label">¿Qué maniobra estás haciendo?</p>
+    <div class="maneuver-grid">
+      <button class="maneuver-btn active" data-m="Backside roller o cutback" onclick="selectManeuver(this)"><i class="ti ti-refresh"></i> Backside roller / cutback</button>
+      <button class="maneuver-btn" data-m="Bottom turn" onclick="selectManeuver(this)"><i class="ti ti-rotate"></i> Bottom turn</button>
+      <button class="maneuver-btn" data-m="Top turn" onclick="selectManeuver(this)"><i class="ti ti-arrow-wave-right-up"></i> Top turn</button>
+      <button class="maneuver-btn" data-m="Snap / remate" onclick="selectManeuver(this)"><i class="ti ti-bolt"></i> Snap / remate</button>
+      <button class="maneuver-btn" data-m="Floater" onclick="selectManeuver(this)"><i class="ti ti-plane-tilt"></i> Floater</button>
+      <button class="maneuver-btn" data-m="Tubo / barrel" onclick="selectManeuver(this)"><i class="ti ti-circle"></i> Tubo / barrel</button>
+      <button class="maneuver-btn" data-m="Paddle out / remada" onclick="selectManeuver(this)"><i class="ti ti-swim"></i> Paddle out</button>
+      <button class="maneuver-btn" data-m="Otra / analiza tú" onclick="selectManeuver(this)"><i class="ti ti-question-mark"></i> Otra</button>
+    </div>
+  </div>
+
+  <button id="analyze-btn" class="analyze-btn" disabled onclick="analyzePhoto()">
+    <i class="ti ti-eye"></i> Analizar mi técnica
+  </button>
+
+  <div id="result-area"></div>
+
+</div>
+
+<script>
+  let imageBase64 = null;
+  let selectedManeuver = 'Backside roller o cutback';
+
+  let profile = {
+    nivel: 'intermedio',
+    stance: 'goofy',
+    edad: 53,
+    genero: 'femenino',
+    playa: 'Playa La Pampilla, Miraflores, Lima, Perú',
+    maniobras: 'Backside roller, cutback',
+    objetivo: 'Mejorar y meter la maniobra más radical y cerca del pocket'
+  };
+
+  // Cargar perfil guardado si existe
+  try {
+    const saved = localStorage.getItem('surfCoachProfile');
+    if (saved) profile = { ...profile, ...JSON.parse(saved) };
+  } catch(e) {}
+
+  function renderTags() {
+    document.getElementById('profile-tags').innerHTML = [
+      { label: 'Nivel ' + profile.nivel, cls: 'tag-blue' },
+      { label: profile.stance.charAt(0).toUpperCase() + profile.stance.slice(1), cls: 'tag-teal' },
+      { label: profile.edad + ' años', cls: 'tag-amber' },
+      { label: profile.maniobras, cls: 'tag-coral' },
+      { label: '📍 ' + profile.playa.split(',')[0].trim(), cls: 'tag-purple' },
+    ].map(t => `<span class="tag ${t.cls}">${t.label}</span>`).join('');
+  }
+
+  function toggleEdit() {
+    const f = document.getElementById('edit-form');
+    const open = f.classList.toggle('open');
+    if (open) {
+      document.getElementById('p-nivel').value = profile.nivel;
+      document.getElementById('p-stance').value = profile.stance;
+      document.getElementById('p-edad').value = profile.edad;
+      document.getElementById('p-genero').value = profile.genero;
+      document.getElementById('p-playa').value = profile.playa;
+      document.getElementById('p-maniobras').value = profile.maniobras;
+      document.getElementById('p-objetivo').value = profile.objetivo;
+    }
+  }
+
+  function saveProfile() {
+    profile = {
+      nivel: document.getElementById('p-nivel').value,
+      stance: document.getElementById('p-stance').value,
+      edad: parseInt(document.getElementById('p-edad').value) || 53,
+      genero: document.getElementById('p-genero').value,
+      playa: document.getElementById('p-playa').value,
+      maniobras: document.getElementById('p-maniobras').value,
+      objetivo: document.getElementById('p-objetivo').value,
+    };
+    try { localStorage.setItem('surfCoachProfile', JSON.stringify(profile)); } catch(e) {}
+    renderTags();
+    document.getElementById('edit-form').classList.remove('open');
+  }
+
+  renderTags();
+
+  const uploadZone = document.getElementById('upload-zone');
+  const fileInput = document.getElementById('file-input');
+  const previewWrap = document.getElementById('preview-wrap');
+  const previewImg = document.getElementById('preview-img');
+  const maneuverSection = document.getElementById('maneuver-section');
+  const analyzeBtn = document.getElementById('analyze-btn');
+  const resultArea = document.getElementById('result-area');
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) loadFile(fileInput.files[0]); });
+
+  function loadFile(file) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      imageBase64 = ev.target.result.split(',')[1];
+      previewImg.src = ev.target.result;
+      uploadZone.style.display = 'none';
+      previewWrap.style.display = 'block';
+      maneuverSection.style.display = 'block';
+      updateBtn();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetPhoto() {
+    imageBase64 = null;
+    uploadZone.style.display = 'block';
+    previewWrap.style.display = 'none';
+    maneuverSection.style.display = 'none';
+    resultArea.innerHTML = '';
+    fileInput.value = '';
+    analyzeBtn.disabled = true;
+  }
+
+  function selectManeuver(btn) {
+    document.querySelectorAll('.maneuver-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedManeuver = btn.dataset.m;
+    updateBtn();
+  }
+
+  function updateBtn() {
+    analyzeBtn.disabled = !(imageBase64 && selectedManeuver);
+  }
+
+  async function analyzePhoto() {
+    if (!imageBase64 || !selectedManeuver) return;
+    analyzeBtn.disabled = true;
+    resultArea.innerHTML = '<div class="loading"><div class="spinner"></div>Analizando tu técnica...</div>';
+
+    const prompt = `Eres un coach experto de surf con 20+ años de experiencia. Analiza esta foto con el siguiente perfil:
+
+PERFIL:
+- Nivel: ${profile.nivel}
+- Stance: ${profile.stance}
+- Edad: ${profile.edad} años, género ${profile.genero}
+- Playa habitual: ${profile.playa}
+- Maniobras que practica: ${profile.maniobras}
+- Objetivo: ${profile.objetivo}
+- Maniobra en esta foto: ${selectedManeuver}
+
+CONTEXTO DE LA OLA:
+La Pampilla (Miraflores, Lima) es una playa urbana del Pacífico sur peruano con beach break, olas izquierdas y derechas, cortas y rápidas. El pocket se cierra pronto — requiere reaccionar rápido y posicionarse bien desde el bottom turn.
+
+INSTRUCCIONES: Es surfer goofy de nivel intermedio que quiere maniobras radicales en el pocket. No des consejos de principiante. Analiza el stance goofy si es relevante. Considera el tipo de ola de La Pampilla.
+
+Responde en español con ESTA estructura exacta:
+
+PUNTUACIÓN: Postura:X, Pies:X, Brazos:X, Lectura de ola:X
+
+LO QUE HACES BIEN: 2-3 cosas concretas.
+
+A MEJORAR: 2-3 correcciones específicas y accionables para SU objetivo y SU playa.
+
+EJERCICIO PRÁCTICO: 1 drill específico considerando las olas de La Pampilla y su edad.
+
+Si la imagen no muestra claramente a la surfer, dilo amablemente.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
+            { type: 'text', text: prompt }
+          ]}]
+        })
+      });
+      const data = await res.json();
+      const text = data.content?.map(b => b.text || '').join('') || '';
+      if (!text) throw new Error();
+      renderResult(text);
+    } catch {
+      resultArea.innerHTML = `<div class="result-card"><p class="result-body" style="color:#A32D2D">No se pudo analizar. Intenta de nuevo.</p></div>`;
+    } finally {
+      analyzeBtn.disabled = false;
+    }
+  }
+
+  function renderResult(text) {
+    const scoreMatch = text.match(/PUNTUACIÓN:\s*([^\n]+)/i);
+    const bienMatch = text.match(/LO QUE HACES BIEN:\s*([\s\S]*?)(?=A MEJORAR:|$)/i);
+    const mejorarMatch = text.match(/A MEJORAR:\s*([\s\S]*?)(?=EJERCICIO PRÁCTICO:|$)/i);
+    const ejercicioMatch = text.match(/EJERCICIO PRÁCTICO:\s*([\s\S]*?)$/i);
+
+    let scoreHTML = '';
+    if (scoreMatch) {
+      scoreHTML = '<div class="score-row">';
+      scoreMatch[1].split(',').forEach(s => {
+        const p = s.trim().split(':');
+        if (p.length === 2) {
+          const val = parseInt(p[1]);
+          const cls = val >= 7 ? 'score-good' : val >= 5 ? 'score-mid' : 'score-low';
+          const icon = val >= 7 ? 'ti-circle-check' : val >= 5 ? 'ti-circle-half-2' : 'ti-alert-circle';
+          scoreHTML += `<span class="score-pill ${cls}"><i class="ti ${icon}"></i>${p[0].trim()}: ${val}/10</span>`;
+        }
+      });
+      scoreHTML += '</div>';
+    }
+
+    const bien = bienMatch ? bienMatch[1].trim() : '';
+    const mejorar = mejorarMatch ? mejorarMatch[1].trim() : '';
+    const ejercicio = ejercicioMatch ? ejercicioMatch[1].trim() : '';
+
+    resultArea.innerHTML = `
+      <div class="context-tip">
+        <i class="ti ti-map-pin" style="flex-shrink:0; margin-top:1px;"></i>
+        <span>Análisis para olas de La Pampilla · Pocket rápido · Goofy stance · Radicalidad</span>
+      </div>
+      <div class="result-card">
+        <p class="result-title"><i class="ti ti-chart-radar"></i> Evaluación — ${selectedManeuver}</p>
+        ${scoreHTML}
+      </div>
+      ${bien ? `<div class="result-card"><p class="result-title"><i class="ti ti-circle-check" style="color:#3B6D11"></i> Lo que haces bien</p><p class="result-body">${bien}</p></div>` : ''}
+      ${mejorar ? `<div class="result-card"><p class="result-title"><i class="ti ti-target" style="color:#854F0B"></i> A mejorar</p><p class="result-body">${mejorar}</p></div>` : ''}
+      ${ejercicio ? `<div class="result-card"><p class="result-title"><i class="ti ti-dumbbell" style="color:#185FA5"></i> Ejercicio práctico</p><p class="result-body">${ejercicio}</p></div>` : ''}
+      <button class="reset-btn" onclick="resetPhoto()"><i class="ti ti-camera"></i> Analizar otra foto</button>
+    `;
+  }
+</script>
+</body>
+</html>
